@@ -5,139 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>2D Stress &amp; Strain Rosette Analyser — EMT 5203</title>
 <style>
-  :root{
-    --bg:#f4f6fa; --card:#fff; --ink:#16202e; --muted:#5b6b82;
-    --line:#dde3ec; --accent:#1e5fbf; --accent2:#0f8a6a;
-    --tens:#1e5fbf; --comp:#c2410c; --shear:#7c3aed;
-  }
+  :root{--bg:#f4f6fa;--card:#fff;--ink:#16202e;--muted:#5b6b82;--line:#dde3ec;--accent:#1e5fbf;--tens:#1e5fbf;--comp:#c2410c;--shear:#7c3aed;}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{
-    font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg); color:var(--ink);
-  }
+  body{font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
   .app{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
   header h1{font-size:22px;margin:0 0 2px}
   header .sub{color:var(--muted);margin:0 0 18px;font-size:13px}
-
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-  .tab{
-    border:1px solid var(--line);background:#fff;color:var(--ink);
-    padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:600;
-  }
+  .tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:600}
   .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-
-  .panel{display:none}
-  .panel.active{display:block}
-
+  .panel{display:none}.panel.active{display:block}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
   .grid.two{grid-template-columns:1fr 1fr}
   @media(max-width:900px){.grid,.grid.two{grid-template-columns:1fr}}
-
-  .card{
-    background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04);
-  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
   .card h2{font-size:15px;margin:0 0 12px;letter-spacing:.2px}
-
   .field{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;margin-bottom:9px}
   .field label{color:var(--muted);font-size:13px}
-  .field input[type=number],.field select{
-    width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;
-    font:inherit;background:#fff;color:var(--ink);
-  }
+  .field input[type=number],.field select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
   .field input[type=number]:focus,.field select:focus{outline:2px solid #bcd3f5;border-color:var(--accent)}
   .slider-row{grid-column:1/-1;display:flex;align-items:center;gap:10px}
   .slider-row input[type=range]{flex:1}
-
-  .btn{
-    border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;
-    cursor:pointer;font:inherit;font-weight:600;margin-top:6px;margin-right:6px;
-  }
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600;margin-top:6px;margin-right:6px}
   .btn:hover{background:#f1f5fb}
-
   .results{display:flex;flex-direction:column;gap:2px}
-  .rrow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;
-        border-bottom:1px dashed #eef1f6;font-size:13.5px}
+  .rrow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #eef1f6;font-size:13.5px}
   .rrow:last-child{border-bottom:none}
   .rlab{color:var(--muted)}
   .rval{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-  .rval.primary{color:var(--accent)}
-  .rval.shear{color:var(--shear)}
-
+  .rval.primary{color:var(--accent)}.rval.shear{color:var(--shear)}
   .canvas-wrap{position:relative;height:380px}
   .canvas-wrap canvas{width:100%;height:100%;display:block;border-radius:8px}
   .note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
-
-  .eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
-      background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
-      margin:8px 0;white-space:pre-wrap}
-  .help h3{font-size:14px;margin:18px 0 6px}
-  .help ul{margin:6px 0 6px 18px}
+  .eq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}
+  .help h3{font-size:14px;margin:18px 0 6px}.help ul{margin:6px 0 6px 18px}
   .err{color:#b91c1c;font-weight:600}
 </style>
 </head>
 <body>
 <div class="app">
-
   <header>
     <h1>2D Stress &amp; Strain Rosette Analyser</h1>
     <p class="sub">EMT 5203 Experimental Stress Analysis &middot; Dedan Kimathi University of Technology</p>
   </header>
-
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="stress">1 &middot; 2D Stress Analysis</button>
     <button class="tab" data-tab="rosette">2 &middot; Strain Rosette Analysis</button>
     <button class="tab" data-tab="help">3 &middot; Equations &amp; Conventions</button>
   </nav>
 
-  <!-- ======================= STRESS PANEL ======================= -->
   <section id="panel-stress" class="panel active">
     <div class="grid">
       <div class="card">
         <h2>Inputs</h2>
-        <div class="field"><label for="sx">&sigma;<sub>x</sub> (MPa)</label>
-          <input id="sx" type="number" step="any" value="80"></div>
-        <div class="field"><label for="sy">&sigma;<sub>y</sub> (MPa)</label>
-          <input id="sy" type="number" step="any" value="-40"></div>
-        <div class="field"><label for="txy">&tau;<sub>xy</sub> (MPa)</label>
-          <input id="txy" type="number" step="any" value="25"></div>
-        <div class="field"><label for="theta">Plane angle &theta; (&deg;, CCW from +x)</label>
-          <input id="theta" type="number" step="any" value="30"></div>
-        <div class="field"><label>Drag &theta;</label>
-          <div class="slider-row">
-            <input id="thetaSlider" type="range" min="-90" max="90" step="0.5" value="30">
-          </div>
-        </div>
-        <button class="btn" id="loadCase1">Load example V1 (80, &minus;40, 25, 30&deg;)</button>
-        <button class="btn" id="loadCase2">Load example V2 (120, 60, &minus;40, &minus;25&deg;)</button>
-        <p class="note">Sign convention: tension positive; &tau;<sub>xy</sub> positive on the +x face in the +y direction;
-        &theta; measured CCW from +x to the plane normal x&prime;.</p>
+        <div class="field"><label for="sx">&sigma;<sub>x</sub> (MPa)</label><input id="sx" type="number" step="any" value="80"></div>
+        <div class="field"><label for="sy">&sigma;<sub>y</sub> (MPa)</label><input id="sy" type="number" step="any" value="-40"></div>
+        <div class="field"><label for="txy">&tau;<sub>xy</sub> (MPa)</label><input id="txy" type="number" step="any" value="25"></div>
+        <div class="field"><label for="theta">Plane angle &theta; (&deg;, CCW from +x)</label><input id="theta" type="number" step="any" value="30"></div>
+        <div class="field"><label>Drag &theta;</label><div class="slider-row"><input id="thetaSlider" type="range" min="-90" max="90" step="0.5" value="30"></div></div>
+        <button class="btn" id="loadCase1">Load example V1</button>
+        <button class="btn" id="loadCase2">Load example V2</button>
+        <p class="note">Sign convention: tension positive; &tau;<sub>xy</sub> positive on the +x face in the +y direction; &theta; measured CCW from +x to the plane normal x&prime;.</p>
       </div>
-
-      <div class="card">
-        <h2>Results</h2>
-        <div id="stressResults" class="results"></div>
-      </div>
+      <div class="card"><h2>Results</h2><div id="stressResults" class="results"></div></div>
     </div>
-
     <div class="grid two">
-      <div class="card">
-        <h2>Mohr&rsquo;s circle of stress (MPa)</h2>
-        <div class="canvas-wrap"><canvas id="mohrStress"></canvas></div>
-        <p class="note">&tau; plotted <strong>positive downward</strong>. A CCW rotation of 2&theta; on the circle
-        corresponds to a CCW rotation &theta; of the physical element. Points X and Y are the +x and +y faces;
-        X&prime; is the +x&prime; face after rotation by &theta;.</p>
-      </div>
-      <div class="card">
-        <h2>Rotated stress element (MPa)</h2>
-        <div class="canvas-wrap"><canvas id="elemStress"></canvas></div>
-        <p class="note">Blue = tension, orange = compression, purple = shear. Arrow lengths are proportional to magnitude.</p>
-      </div>
+      <div class="card"><h2>Mohr&rsquo;s circle of stress (MPa)</h2><div class="canvas-wrap"><canvas id="mohrStress"></canvas></div>
+        <p class="note">&tau; plotted <strong>positive downward</strong>. A CCW rotation of 2&theta; on the circle corresponds to a CCW rotation &theta; of the physical element.</p></div>
+      <div class="card"><h2>Rotated stress element (MPa)</h2><div class="canvas-wrap"><canvas id="elemStress"></canvas></div>
+        <p class="note">Blue = tension, orange = compression, purple = shear. Arrow lengths are proportional to magnitude.</p></div>
     </div>
   </section>
 
-  <!-- ======================= ROSETTE PANEL ======================= -->
   <section id="panel-rosette" class="panel">
     <div class="grid">
       <div class="card">
@@ -146,51 +86,80 @@
           <select id="rosType">
             <option value="rect">Rectangular (0&deg;, 45&deg;, 90&deg;)</option>
             <option value="delta">Delta (0&deg;, 60&deg;, 120&deg;)</option>
-          </select>
-        </div>
-        <div class="field"><label for="e0">&epsilon;<sub>0</sub> (&micro;&epsilon;)</label>
-          <input id="e0" type="number" step="any" value="400"></div>
-        <div class="field"><label for="eA" id="lblA">&epsilon;<sub>45</sub> (&micro;&epsilon;)</label>
-          <input id="eA" type="number" step="any" value="200"></div>
-        <div class="field"><label for="eB" id="lblB">&epsilon;<sub>90</sub> (&micro;&epsilon;)</label>
-          <input id="eB" type="number" step="any" value="-100"></div>
-        <div class="field"><label for="E">E (GPa)</label>
-          <input id="E" type="number" step="any" value="200"></div>
-        <div class="field"><label for="nu">&nu; (&ndash;)</label>
-          <input id="nu" type="number" step="any" value="0.3"></div>
+          </select></div>
+        <div class="field"><label for="e0">&epsilon;<sub>0</sub> (&micro;&epsilon;)</label><input id="e0" type="number" step="any" value="400"></div>
+        <div class="field"><label for="eA" id="lblA">&epsilon;<sub>45</sub> (&micro;&epsilon;)</label><input id="eA" type="number" step="any" value="200"></div>
+        <div class="field"><label for="eB" id="lblB">&epsilon;<sub>90</sub> (&micro;&epsilon;)</label><input id="eB" type="number" step="any" value="-100"></div>
+        <div class="field"><label for="E">E (GPa)</label><input id="E" type="number" step="any" value="200"></div>
+        <div class="field"><label for="nu">&nu; (&ndash;)</label><input id="nu" type="number" step="any" value="0.3"></div>
         <button class="btn" id="loadRosRect">Load rectangular example V3</button>
         <button class="btn" id="loadRosDelta">Load delta example V4</button>
-        <p class="note">Assumptions: isotropic, homogeneous, linear-elastic, <strong>plane stress</strong>
-        (&sigma;<sub>z</sub> = &tau;<sub>xz</sub> = &tau;<sub>yz</sub> = 0). Strains in microstrain (&micro;&epsilon; = 10<sup>&minus;6</sup>).</p>
+        <p class="note">Assumptions: isotropic, homogeneous, linear-elastic, plane stress. Strains in microstrain (&micro;&epsilon; = 10<sup>&minus;6</sup>).</p>
       </div>
-
-      <div class="card">
-        <h2>Results</h2>
-        <div id="rosResults" class="results"></div>
-      </div>
+      <div class="card"><h2>Results</h2><div id="rosResults" class="results"></div></div>
     </div>
-
     <div class="grid two">
-      <div class="card">
-        <h2>Mohr&rsquo;s circle of strain (&micro;&epsilon;)</h2>
-        <div class="canvas-wrap"><canvas id="mohrStrain"></canvas></div>
-        <p class="note">Vertical axis is &gamma;/2 (&micro;&epsilon;), matching the stress circle convention.</p>
-      </div>
-      <div class="card">
-        <h2>Principal strain directions (&micro;&epsilon;)</h2>
-        <div class="canvas-wrap"><canvas id="elemStrain"></canvas></div>
-        <p class="note">Element rotated to the principal strain directions. For an isotropic material these are also the principal stress directions.</p>
-      </div>
+      <div class="card"><h2>Mohr&rsquo;s circle of strain (&micro;&epsilon;)</h2><div class="canvas-wrap"><canvas id="mohrStrain"></canvas></div>
+        <p class="note">Vertical axis is &gamma;/2 (&micro;&epsilon;), matching the stress circle convention.</p></div>
+      <div class="card"><h2>Principal strain directions (&micro;&epsilon;)</h2><div class="canvas-wrap"><canvas id="elemStrain"></canvas></div>
+        <p class="note">For an isotropic material these are also the principal stress directions.</p></div>
     </div>
   </section>
 
-  <!-- ======================= HELP PANEL ======================= -->
   <section id="panel-help" class="panel help">
     <div class="card">
       <h2>Equations, assumptions and sign conventions</h2>
-
       <h3>1. Sign conventions</h3>
       <ul>
-        <li>Normal stresses &sigma;<sub>x</sub>, &sigma;<sub>y</sub>: <strong>tension positive</strong>.</li>
-        <li>Shear stress &tau;<sub>xy</sub>: positive on the <strong>+x face</strong> acting in the <strong>+y direction</strong>
-            (standard tensor convention,
+        <li>Normal stresses &sigma;<sub>x</sub>, &sigma;<sub>y</sub>: tension positive.</li>
+        <li>Shear stress &tau;<sub>xy</sub>: positive on the +x face in the +y direction.</li>
+        <li>Angle &theta;: measured CCW from the +x axis to the plane normal x&prime;.</li>
+        <li>Mohr&rsquo;s circle: &sigma; right-positive, &tau; plotted positive downward.</li>
+        <li>Strains: &epsilon; tension positive; &gamma;<sub>xy</sub> = 2&epsilon;<sub>xy</sub>.</li>
+      </ul>
+      <h3>2. Stress transformation</h3>
+      <div class="eq">sigma_x'  = (sx+sy)/2 + (sx-sy)/2 * cos(2*theta) + txy * sin(2*theta)
+sigma_y'  = (sx+sy)/2 - (sx-sy)/2 * cos(2*theta) - txy * sin(2*theta)
+tau_x'y'  = -(sx-sy)/2 * sin(2*theta) + txy * cos(2*theta)</div>
+      <h3>3. Principal stresses, directions, max in-plane shear</h3>
+      <div class="eq">R       = sqrt( ((sx-sy)/2)^2 + txy^2 )
+sigma1  = (sx+sy)/2 + R
+sigma2  = (sx+sy)/2 - R
+theta_p1 = 0.5 * atan2( 2*txy , sx-sy )
+theta_p2 = theta_p1 + 90 deg
+tau_max(in-plane) = R
+theta_s  = theta_p1 + 45 deg
+sigma on max-shear planes = (sx+sy)/2</div>
+      <h3>4. Strain rosette reduction</h3>
+      <div class="eq">General gage equation:
+  e_theta = ex*cos^2(theta) + ey*sin^2(theta) + gxy*sin(theta)*cos(theta)
+
+Rectangular (0,45,90):   ex=e0, ey=e90, gxy=2*e45-e0-e90
+Delta (0,60,120):        ex=e0, ey=(2*e60+2*e120-e0)/3, gxy=(2/sqrt(3))*(e60-e120)</div>
+      <h3>5. Principal strains</h3>
+      <div class="eq">R_e   = sqrt( ((ex-ey)/2)^2 + (gxy/2)^2 )
+e1    = (ex+ey)/2 + R_e
+e2    = (ex+ey)/2 - R_e
+gamma_max(in-plane) = 2*R_e
+theta_p = 0.5 * atan2( gxy , ex-ey )</div>
+      <h3>6. Plane-stress isotropic elasticity</h3>
+      <div class="eq">sigma_x = E/(1-nu^2) * (ex + nu*ey)
+sigma_y = E/(1-nu^2) * (ey + nu*ex)
+tau_xy  = G * gxy ,   G = E / (2*(1+nu))
+sigma1  = E/(1-nu^2) * (e1 + nu*e2)
+sigma2  = E/(1-nu^2) * (e2 + nu*e1)
+epsilon_z = -nu/(1-nu) * (ex + ey)</div>
+      <h3>7. Assumptions</h3>
+      <ul>
+        <li>Isotropic, homogeneous, linear-elastic material.</li>
+        <li>Plane stress: &sigma;<sub>z</sub> = &tau;<sub>xz</sub> = &tau;<sub>yz</sub> = 0 (&epsilon;<sub>z</sub> is not zero).</li>
+        <li>Small strains and small rotations.</li>
+        <li>Rosette gages perfectly bonded, aligned and infinitesimal.</li>
+        <li>For an isotropic material, principal stress and principal strain directions coincide.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
